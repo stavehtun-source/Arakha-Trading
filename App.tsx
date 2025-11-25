@@ -8,7 +8,7 @@ import Auth from './components/Auth';
 import UserProfile from './components/UserProfile';
 import { Trade, TradeStatus, TradeType, View, User, Language } from './types';
 import { getTranslation, TranslationKey } from './translations';
-import { LayoutDashboard, BookOpen, PlusCircle, BrainCircuit, LogOut, User as UserIcon, Settings, ChevronRight, Globe, Mic, Plus } from 'lucide-react';
+import { LayoutDashboard, BookOpen, PlusCircle, BrainCircuit, User as UserIcon, Mic, Plus } from 'lucide-react';
 
 // Initial mock data
 const MOCK_TRADES: Trade[] = [

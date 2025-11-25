@@ -41,6 +41,7 @@ export const translations = {
     status: "Status",
     actions: "Actions",
     noTrades: "No trades recorded yet. Start your journey!",
+    exportCsv: "Export CSV",
     
     // Form
     logTrade: "Log New Trade",
@@ -138,6 +139,7 @@ export const translations = {
     status: "အခြေအနေ",
     actions: "လုပ်ဆောင်ချက်",
     noTrades: "မှတ်တမ်း မရှိသေးပါ။ စတင်လိုက်ပါ။",
+    exportCsv: "CSV ထုတ်ယူမည်",
 
     // Form
     logTrade: "အရောင်းအဝယ် မှတ်တမ်းတင်မည်",
@@ -235,6 +237,7 @@ export const translations = {
     status: "အခြေအနေ",
     actions: "လုပ်ဆောင်ချက်",
     noTrades: "မှတ်တမ်း မရှိသိ့ပါ။ စတင်လိုက်ပါ!",
+    exportCsv: "CSV ထုတ်ယူမေ",
 
     // Form
     logTrade: "အရောင်းအဝယ် မှတ်တမ်းတင်မေ",
