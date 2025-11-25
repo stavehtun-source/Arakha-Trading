@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Copy of ATA Trading Journal AI",
+  "description": "A professional Forex trading journal and dashboard powered by Gemini AI to analyze your trading performance, identify patterns, and improve your strategy.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
