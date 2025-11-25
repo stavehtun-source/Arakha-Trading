@@ -1,7 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { Trade, Language } from '../types';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const apiKey = import.meta.env.VITE_API_KEY || '';
+const ai = new GoogleGenAI({ apiKey });
 
 export const analyzeTradingJournal = async (trades: Trade[], lang: Language = 'en'): Promise<string> => {
   if (trades.length === 0) {

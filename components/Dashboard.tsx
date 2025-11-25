@@ -2,11 +2,11 @@
 import React, { useMemo, useState } from 'react';
 import { Trade, TradeStatus, Language } from '../types';
 import { getTranslation } from '../translations';
-import { 
+import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar, ReferenceLine
 } from 'recharts';
-import { TrendingUp, TrendingDown, DollarSign, Activity, Calendar, Target, ShieldAlert, BarChart3 } from 'lucide-react';
+import { DollarSign, Activity, Target, ShieldAlert, BarChart3 } from 'lucide-react';
 
 interface DashboardProps {
   trades: Trade[];
@@ -52,7 +52,6 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, lang }) => {
     const totalTrades = filteredTrades.length;
     const wins = filteredTrades.filter(t => t.status === TradeStatus.WIN).length;
     const losses = filteredTrades.filter(t => t.status === TradeStatus.LOSS).length;
-    const breakEvens = filteredTrades.filter(t => t.status === TradeStatus.BE).length;
     const winRate = totalTrades > 0 ? (wins / totalTrades) * 100 : 0;
     const totalPnL = filteredTrades.reduce((sum, t) => sum + t.pnl, 0);
     
@@ -312,9 +311,9 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, lang }) => {
                                 dataKey="value"
                                 stroke="none"
                             >
-                            {pieData.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                            ))}
+                          {pieData.map((_, index) => (
+                            <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                          ))}
                             </Pie>
                             <Tooltip 
                                 contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px', fontSize: '12px' }}
