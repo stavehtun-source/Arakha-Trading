@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob } from '@google/genai';
 import { Language } from '../types';
 import { getTranslation } from '../translations';
-import { Mic, StopCircle, Activity, AlertCircle, Volume2, Waves } from 'lucide-react';
+import { Mic, StopCircle, AlertCircle, Volume2, Waves } from 'lucide-react';
 
 interface LiveChatProps {
   lang: Language;
@@ -37,7 +37,8 @@ const LiveChat: React.FC<LiveChatProps> = ({ lang }) => {
   const startSession = async () => {
     setError(null);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      const apiKey = import.meta.env.VITE_API_KEY || '';
+      const ai = new GoogleGenAI({ apiKey });
       
       // 1. Setup Audio Contexts
       const inputAudioContext = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });

@@ -1,8 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Trade, TradeStatus, TradeType, Language } from '../types';
 import { getTranslation } from '../translations';
-import { Trash2, ArrowUpRight, ArrowDownRight, Calendar, DollarSign, ChevronDown, ChevronUp } from 'lucide-react';
+import { Trash2, ArrowUpRight, ArrowDownRight, ChevronDown, ChevronUp, Filter, X } from 'lucide-react';
 
 interface TradeListProps {
   trades: Trade[];
@@ -107,8 +107,42 @@ const TradeCard = ({ trade, onDelete, getStatusBadge, t }: { trade: Trade, onDel
 const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
   const t = (key: any) => getTranslation(lang, key);
 
-  // Sort trades by date descending
-  const sortedTrades = [...trades].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const [typeFilter, setTypeFilter] = useState<TradeType | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<TradeStatus | 'all'>('all');
+  const [search, setSearch] = useState('');
+
+  const sortedTrades = useMemo(
+    () => [...trades].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [trades]
+  );
+
+  const filteredTrades = useMemo(() => {
+    const searchTerm = search.toLowerCase().trim();
+
+    return sortedTrades.filter((trade) => {
+      const matchesType = typeFilter === 'all' || trade.type === typeFilter;
+      const matchesStatus = statusFilter === 'all' || trade.status === statusFilter;
+
+      const haystack = [
+        trade.pair,
+        trade.setup,
+        trade.notes,
+        trade.tags.join(' ')
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const matchesSearch = searchTerm === '' || haystack.includes(searchTerm);
+
+      return matchesType && matchesStatus && matchesSearch;
+    });
+  }, [search, sortedTrades, statusFilter, typeFilter]);
+
+  const resetFilters = () => {
+    setSearch('');
+    setTypeFilter('all');
+    setStatusFilter('all');
+  };
 
   const getStatusBadge = (status: TradeStatus) => {
     const styles = {
@@ -126,7 +160,7 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
     );
   };
 
-  if (sortedTrades.length === 0) {
+  if (filteredTrades.length === 0) {
     return (
         <div className="glass-card rounded-2xl p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-4">
             <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center">
@@ -139,6 +173,76 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
 
   return (
     <>
+    <div className="glass-card rounded-2xl p-4 mb-4 border border-white/5">
+      <div className="flex items-center gap-3 mb-4 text-slate-300">
+        <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+          <Filter size={16} />
+        </div>
+        <div className="flex-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('filters')}</p>
+          <p className="text-sm text-slate-300">{t('filterHelper')}</p>
+        </div>
+        <button
+          onClick={resetFilters}
+          className="flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-white/5"
+        >
+          <X size={14} />
+          {t('clearFilters')}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="flex flex-col gap-2">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('typeFilter')}</label>
+          <div className="flex gap-2">
+            {(['all', TradeType.BUY, TradeType.SELL] as const).map((typeOption) => (
+              <button
+                key={typeOption}
+                onClick={() => setTypeFilter(typeOption as TradeType | 'all')}
+                className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold border transition-all ${
+                  typeFilter === typeOption
+                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40'
+                    : 'text-slate-400 border-white/5 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {typeOption === 'all' ? t('allTypes') : typeOption}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('statusFilter')}</label>
+          <div className="grid grid-cols-2 gap-2">
+            {(['all', TradeStatus.WIN, TradeStatus.LOSS, TradeStatus.BE, TradeStatus.OPEN] as const).map((statusOption) => (
+              <button
+                key={statusOption}
+                onClick={() => setStatusFilter(statusOption as TradeStatus | 'all')}
+                className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                  statusFilter === statusOption
+                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40'
+                    : 'text-slate-400 border-white/5 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {statusOption === 'all' ? t('allStatuses') : statusOption}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('searchTrades')}</label>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('searchPlaceholder')}
+            className="w-full bg-midnight-900 border border-white/5 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          />
+          <div className="text-[11px] text-slate-500 font-medium">{`${t('showingLabel')} ${filteredTrades.length}/${sortedTrades.length}`}</div>
+        </div>
+      </div>
+    </div>
     {/* Desktop View (Table) */}
     <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
@@ -156,7 +260,7 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
-              {sortedTrades.map((trade) => (
+              {filteredTrades.map((trade) => (
                 <tr key={trade.id} className="group hover:bg-white/[0.02] transition-colors duration-200">
                   <td className="px-6 py-5 whitespace-nowrap font-medium text-slate-300">
                     {new Date(trade.date).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}
@@ -202,10 +306,10 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
 
     {/* Mobile View (Cards) - Better for Android users */}
     <div className="md:hidden space-y-4 pb-20">
-        {sortedTrades.map((trade) => (
-            <TradeCard 
-                key={trade.id} 
-                trade={trade} 
+        {filteredTrades.map((trade) => (
+          <TradeCard
+            key={trade.id}
+            trade={trade}
                 onDelete={onDelete} 
                 getStatusBadge={getStatusBadge}
                 t={t}
