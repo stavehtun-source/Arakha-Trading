@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI, LiveServerMessage, Modality, Blob } from '@google/genai';
 import { Language } from '../types';
 import { getTranslation } from '../translations';
-import { Mic, StopCircle, Activity, AlertCircle, Volume2, Waves } from 'lucide-react';
+import { Mic, StopCircle, AlertCircle, Volume2, Waves } from 'lucide-react';
 
 interface LiveChatProps {
   lang: Language;

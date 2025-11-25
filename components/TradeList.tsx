@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Trade, TradeStatus, TradeType, Language } from '../types';
 import { getTranslation } from '../translations';
-import { Trash2, ArrowUpRight, ArrowDownRight, Calendar, DollarSign, ChevronDown, ChevronUp } from 'lucide-react';
+import { Trash2, ArrowUpRight, ArrowDownRight, ChevronDown, ChevronUp, Download } from 'lucide-react';
 
 interface TradeListProps {
   trades: Trade[];
@@ -110,6 +110,44 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
   // Sort trades by date descending
   const sortedTrades = [...trades].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
+  const handleExport = () => {
+    if (sortedTrades.length === 0) return;
+
+    const headers = ['Date', 'Pair', 'Type', 'Lot Size', 'Entry Price', 'Exit Price', 'P&L', 'Status', 'Strategy', 'Notes'];
+    const rows = sortedTrades.map(trade => [
+      trade.date,
+      trade.pair,
+      trade.type,
+      trade.lotSize,
+      trade.entryPrice,
+      trade.exitPrice,
+      trade.pnl,
+      trade.status,
+      trade.setup || '',
+      trade.notes || ''
+    ]);
+
+    const escapeCell = (value: unknown) => {
+      const stringValue = String(value ?? '');
+      const escaped = stringValue.replace(/"/g, '""');
+      return `"${escaped}"`;
+    };
+
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(escapeCell).join(','))
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `trades-${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const getStatusBadge = (status: TradeStatus) => {
     const styles = {
       [TradeStatus.WIN]: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 ring-emerald-500/20',
@@ -139,6 +177,23 @@ const TradeList: React.FC<TradeListProps> = ({ trades, onDelete, lang }) => {
 
   return (
     <>
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+      <h2 className="text-lg font-bold text-white flex items-center gap-2">
+        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+        {t('journal')}
+        <span className="text-xs font-semibold text-slate-500 bg-white/5 px-2 py-1 rounded-lg border border-white/5">
+          {sortedTrades.length} {t('totalTrades')}
+        </span>
+      </h2>
+      <button
+        onClick={handleExport}
+        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 bg-white/5 border border-white/10 hover:border-emerald-500/40 hover:text-white hover:bg-emerald-500/10 transition-colors"
+        disabled={sortedTrades.length === 0}
+      >
+        <Download size={16} />
+        {t('exportCsv')}
+      </button>
+    </div>
     {/* Desktop View (Table) */}
     <div className="hidden md:block glass-card rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
